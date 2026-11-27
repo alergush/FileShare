@@ -51,4 +51,20 @@ public sealed class AuthService(
 
         return new UserResponse(user.Email, user.FullName);
     }
+
+    public async Task<Result<AuthenticatedUser>> LoginAsync(
+        LoginRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var email = EmailNormalizer.Normalize(request.Email);
+
+        var user = await userRepository.GetByEmailAsync(email, cancellationToken);
+
+        if (user is null || !passwordHasher.Verify(request.Password, user.PasswordHash))
+        {
+            return AuthErrors.InvalidCredentials;
+        }
+
+        return new AuthenticatedUser(user.Id, user.Email, user.Role);
+    }
 }
