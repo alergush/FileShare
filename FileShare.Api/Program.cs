@@ -21,6 +21,8 @@ builder.Services.AddOptions<JwtOptions>()
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
+builder.Services.AddSingleton<ITokenService, JwtTokenService>();
+
 var app = builder.Build();
 
 app.UseExceptionHandler();
