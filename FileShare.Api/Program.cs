@@ -1,3 +1,4 @@
+using FileShare.Api.Auth;
 using FileShare.Api.Endpoints;
 using FileShare.Api.Infrastructure;
 using FileShare.Application;
@@ -14,6 +15,11 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+
+builder.Services.AddOptions<JwtOptions>()
+    .BindConfiguration(JwtOptions.SectionName)
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 
 var app = builder.Build();
 
