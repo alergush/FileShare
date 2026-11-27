@@ -18,7 +18,7 @@ public sealed class AuthService(
         RegisterRequest request,
         CancellationToken cancellationToken = default)
     {
-        var email = request.Email.Trim().ToLowerInvariant();
+        var email = EmailNormalizer.Normalize(request.Email);
 
         if (await userRepository.ExistsByEmailAsync(email, cancellationToken))
         {
