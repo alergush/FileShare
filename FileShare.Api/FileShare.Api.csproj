@@ -5,18 +5,21 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer"/>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi"/>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Scalar.AspNetCore" />
+    <PackageReference Include="Scalar.AspNetCore"/>
+    <!-- Pinned: Microsoft.IdentityModel.Tokens 8.19.2 (via JwtBearer) brings vulnerable 10.0.2.
+         Remove when it depends on a patched version. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography"/>
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\FileShare.Application\FileShare.Application.csproj" />
-    <ProjectReference Include="..\FileShare.Infrastructure\FileShare.Infrastructure.csproj" />
+    <ProjectReference Include="..\FileShare.Application\FileShare.Application.csproj"/>
+    <ProjectReference Include="..\FileShare.Infrastructure\FileShare.Infrastructure.csproj"/>
   </ItemGroup>
 
 </Project>
