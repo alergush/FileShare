@@ -4,6 +4,7 @@
     <CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   <ItemGroup>
+    <PackageVersion Include="AWSSDK.S3" Version="4.1.100"/>
     <PackageVersion Include="EFCore.NamingConventions" Version="10.0.1"/>
     <PackageVersion Include="FluentValidation" Version="12.2.0"/>
     <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0"/>
@@ -13,6 +14,7 @@
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16"/>
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16"/>
     <PackageVersion Include="Microsoft.Extensions.Identity.Core" Version="10.0.16"/>
+    <PackageVersion Include="Microsoft.Extensions.Options.DataAnnotations" Version="10.0.16"/>
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4"/>
     <PackageVersion Include="Scalar.AspNetCore" Version="3.1.1"/>
     <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16"/>

@@ -3,6 +3,7 @@ using FileShare.Application.Abstractions.Persistence;
 using FileShare.Infrastructure.Persistence;
 using FileShare.Infrastructure.Persistence.Repositories;
 using FileShare.Infrastructure.Security;
+using FileShare.Infrastructure.Storage;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -28,6 +29,11 @@ public static class DependencyInjection
             options
                 .UseNpgsql(connectionString)
                 .UseSnakeCaseNamingConvention());
+
+        services.AddOptions<S3Options>()
+            .BindConfiguration(S3Options.SectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
 
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
 
