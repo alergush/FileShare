@@ -1,4 +1,7 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text;
+
+using Microsoft.IdentityModel.Tokens;
 
 namespace FileShare.Api.Auth;
 
@@ -13,4 +16,6 @@ public sealed class JwtOptions
     [Required, MinLength(32)] public string SigningKey { get; init; } = string.Empty;
 
     [Range(1, 1440)] public int ExpirationMinutes { get; init; }
+
+    public SymmetricSecurityKey CreateSigningKey() => new(Encoding.UTF8.GetBytes(SigningKey));
 }

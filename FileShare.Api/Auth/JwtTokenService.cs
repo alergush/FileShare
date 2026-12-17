@@ -1,5 +1,4 @@
 using System.Security.Claims;
-using System.Text;
 
 using FileShare.Application.Auth;
 
@@ -19,8 +18,8 @@ public sealed class JwtTokenService : ITokenService
     {
         _options = options.Value;
 
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.SigningKey));
-        _signingCredentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+        _signingCredentials = new SigningCredentials(_options.CreateSigningKey(),
+            SecurityAlgorithms.HmacSha256);
     }
 
     public TokenResult CreateToken(AuthenticatedUser user)
