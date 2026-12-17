@@ -1,3 +1,5 @@
+using System.Security.Claims;
+
 using FileShare.Api.Auth;
 using FileShare.Api.Filters;
 using FileShare.Api.Infrastructure;
@@ -23,6 +25,11 @@ public static class AuthEndpoints
         group.MapPost("/login", LoginAsync)
             .WithSummary("Authenticates a user and returns an access token.")
             .WithValidation<LoginRequest>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized);
+
+        group.MapGet("/me", GetCurrentUserAsync)
+            .WithSummary("Returns the currently authenticated user.")
+            .RequireAuthorization()
             .ProducesProblem(StatusCodes.Status401Unauthorized);
 
         return app;
@@ -59,5 +66,20 @@ public static class AuthEndpoints
         var token = tokenService.CreateToken(result.Value);
 
         return TypedResults.Ok(token);
+    }
+
+    private static async Task<Results<Ok<UserResponse>, ProblemHttpResult>> GetCurrentUserAsync(
+        ClaimsPrincipal user,
+        IAuthService authService,
+        CancellationToken cancellationToken)
+    {
+        var result = await authService.GetCurrentUserAsync(user.GetUserId(), cancellationToken);
+
+        if (result.IsFailure)
+        {
+            return result.ToProblem();
+        }
+
+        return TypedResults.Ok(result.Value);
     }
 }
