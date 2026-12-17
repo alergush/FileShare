@@ -49,7 +49,7 @@ public sealed class AuthService(
         await subscriptionRepository.AddAsync(subscription, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new UserResponse(user.Email, user.FullName);
+        return user.ToUserResponse();
     }
 
     public async Task<Result<AuthenticatedUser>> LoginAsync(
@@ -66,5 +66,18 @@ public sealed class AuthService(
         }
 
         return new AuthenticatedUser(user.Id, user.Email, user.Role);
+    }
+
+    public async Task<Result<UserResponse>> GetCurrentUserAsync(int userId,
+        CancellationToken cancellationToken = default)
+    {
+        var user = await userRepository.GetByIdAsync(userId, cancellationToken);
+
+        if (user is null)
+        {
+            return AuthErrors.UserNotFound;
+        }
+
+        return user.ToUserResponse();
     }
 }
