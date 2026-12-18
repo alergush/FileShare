@@ -1,4 +1,5 @@
 using FileShare.Application.Auth;
+using FileShare.Application.Transfers;
 
 using FluentValidation;
 
@@ -13,6 +14,7 @@ public static class DependencyInjection
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
 
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<ITransferService, TransferService>();
 
         return services;
     }
