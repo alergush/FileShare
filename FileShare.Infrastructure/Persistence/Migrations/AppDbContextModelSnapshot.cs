@@ -17,7 +17,7 @@ namespace FileShare.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -308,6 +308,12 @@ namespace FileShare.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("status");
 
+                    b.Property<string>("UploadTokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("upload_token_hash");
+
                     b.Property<int?>("UserId")
                         .HasColumnType("integer")
                         .HasColumnName("user_id");
@@ -337,6 +343,10 @@ namespace FileShare.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_transfers_expires_at_after_created_at", "expires_at > created_at");
 
                             t.HasCheckConstraint("ck_transfers_max_downloads", "max_downloads > 0");
+
+                            t.HasCheckConstraint("ck_transfers_upload_token_hash_case", "upload_token_hash = lower(upload_token_hash)");
+
+                            t.HasCheckConstraint("ck_transfers_upload_token_hash_length", "length(upload_token_hash) = 64");
 
                             t.HasCheckConstraint("ck_transfers_within_limit", "current_downloads <= max_downloads");
                         });

@@ -8,6 +8,7 @@ namespace FileShare.Infrastructure.Persistence.Configurations;
 public class TransferConfiguration : IEntityTypeConfiguration<Transfer>
 {
     private const int CreatorIpHashLength = 64;
+    private const int UploadTokenHashLength = 64;
     private const int CodeLength = 8;
 
     public void Configure(EntityTypeBuilder<Transfer> builder)
@@ -20,6 +21,7 @@ public class TransferConfiguration : IEntityTypeConfiguration<Transfer>
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.Property(t => t.CreatorIpHash).HasMaxLength(CreatorIpHashLength);
+        builder.Property(t => t.UploadTokenHash).HasMaxLength(UploadTokenHashLength);
 
         builder.Property(t => t.Code).HasMaxLength(CodeLength);
         builder.HasIndex(t => t.Code).IsUnique();
@@ -36,6 +38,14 @@ public class TransferConfiguration : IEntityTypeConfiguration<Transfer>
             t.HasCheckConstraint(
                 "ck_transfers_creator_ip_hash_case",
                 "creator_ip_hash = lower(creator_ip_hash)");
+
+            t.HasCheckConstraint(
+                "ck_transfers_upload_token_hash_length",
+                $"length(upload_token_hash) = {UploadTokenHashLength}");
+
+            t.HasCheckConstraint(
+                "ck_transfers_upload_token_hash_case",
+                "upload_token_hash = lower(upload_token_hash)");
 
             t.HasCheckConstraint(
                 "ck_transfers_code_length",

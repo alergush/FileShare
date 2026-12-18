@@ -7,6 +7,7 @@ public class Transfer
     public int Id { get; set; }
     public int? UserId { get; set; }
     public required string CreatorIpHash { get; set; }
+    public required string UploadTokenHash { get; set; }
     public required string Code { get; set; }
     public required int MaxDownloads { get; set; }
     public int CurrentDownloads { get; set; }
