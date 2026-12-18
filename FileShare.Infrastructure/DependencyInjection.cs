@@ -60,6 +60,12 @@ public static class DependencyInjection
 
         services.AddSingleton<IFileStorage, S3FileStorage>();
 
+        services.AddOptions<IpHasherOptions>()
+            .BindConfiguration(IpHasherOptions.SectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddSingleton<IIpHasher, IpHasher>();
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
