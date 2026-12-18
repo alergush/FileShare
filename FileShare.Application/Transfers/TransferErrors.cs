@@ -4,6 +4,22 @@ namespace FileShare.Application.Transfers;
 
 public static class TransferErrors
 {
+    public static readonly Error NotFound = Error.NotFound(
+        "transfers.not_found",
+        "Transfer not found.");
+
+    public static readonly Error CannotBeCompleted = Error.Conflict(
+        "transfers.cannot_be_completed",
+        "The transfer is no longer pending and cannot be completed.");
+
+    public static Error FileNotUploaded(string fileName) => Error.Conflict(
+        "transfers.file_not_uploaded",
+        $"File '{fileName}' has not been uploaded yet.");
+
+    public static Error FileSizeMismatch(string fileName, long expectedBytes, long actualBytes) => Error.Conflict(
+        "transfers.file_size_mismatch",
+        $"File '{fileName}' has {actualBytes} bytes, but {expectedBytes} bytes were declared.");
+
     public static Error TooManyFiles(int maxFiles) => Error.Validation(
         "transfers.too_many_files",
         $"Your plan allows at most {maxFiles} files per transfer.");
