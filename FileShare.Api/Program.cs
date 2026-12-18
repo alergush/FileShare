@@ -34,5 +34,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapAuthEndpoints();
+app.MapTransferEndpoints();
 
 app.Run();
