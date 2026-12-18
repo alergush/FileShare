@@ -14,4 +14,5 @@ public sealed class S3Options
     public bool ForcePathStyle { get; init; }
     [Range(1, 60)] public int UploadUrlExpirationMinutes { get; init; }
     [Range(1, 60)] public int DownloadUrlExpirationMinutes { get; init; }
+    [Range(1, 1000)] public int MaxConnectionsPerServer { get; init; }
 }

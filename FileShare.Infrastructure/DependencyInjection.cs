@@ -50,7 +50,8 @@ public static class DependencyInjection
                 ForcePathStyle = options.ForcePathStyle,
                 AuthenticationRegion = options.Region,
                 RequestChecksumCalculation = RequestChecksumCalculation.WHEN_REQUIRED,
-                ResponseChecksumValidation = ResponseChecksumValidation.WHEN_REQUIRED
+                ResponseChecksumValidation = ResponseChecksumValidation.WHEN_REQUIRED,
+                MaxConnectionsPerServer = options.MaxConnectionsPerServer
             };
 
             var credentials = new BasicAWSCredentials(options.AccessKey, options.SecretKey);
