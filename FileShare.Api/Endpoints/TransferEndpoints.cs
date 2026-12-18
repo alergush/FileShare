@@ -22,6 +22,12 @@ public static class TransferEndpoints
             .WithSummary("Starts a transfer and returns upload URLs for its files.")
             .WithValidation<InitiateTransferRequest>();
 
+        group.MapPost("/{id:int}/complete", CompleteAsync)
+            .WithSummary("Verifies the uploaded files and activates the transfer.")
+            .WithValidation<CompleteTransferRequest>()
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
         return app;
     }
 
@@ -36,6 +42,25 @@ public static class TransferEndpoints
         var ipAddress = httpContext.Connection.RemoteIpAddress ?? IPAddress.None;
 
         var result = await transferService.InitiateAsync(request, userId, ipAddress, cancellationToken);
+
+        if (result.IsFailure)
+        {
+            return result.ToProblem();
+        }
+
+        return TypedResults.Ok(result.Value);
+    }
+
+    private static async Task<Results<Ok<CompleteTransferResponse>, ProblemHttpResult>> CompleteAsync(
+        int id,
+        CompleteTransferRequest request,
+        ClaimsPrincipal user,
+        ITransferService transferService,
+        CancellationToken cancellationToken)
+    {
+        int? userId = user.Identity?.IsAuthenticated == true ? user.GetUserId() : null;
+
+        var result = await transferService.CompleteAsync(id, request, userId, cancellationToken);
 
         if (result.IsFailure)
         {

@@ -11,4 +11,12 @@ internal static class UploadTokenGenerator
     public static string Generate() => Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(TokenSizeBytes));
 
     public static string Hash(string token) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+
+    public static bool Verify(string token, string expectedHash)
+    {
+        var actualHashBytes = SHA256.HashData(Encoding.UTF8.GetBytes(token));
+        var expectedHashBytes = Convert.FromHexString(expectedHash);
+
+        return CryptographicOperations.FixedTimeEquals(actualHashBytes, expectedHashBytes);
+    }
 }

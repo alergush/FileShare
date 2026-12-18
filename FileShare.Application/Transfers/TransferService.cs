@@ -89,6 +89,62 @@ public sealed class TransferService(
             Files: uploads);
     }
 
+    public async Task<Result<CompleteTransferResponse>> CompleteAsync(
+        int transferId,
+        CompleteTransferRequest request,
+        int? userId,
+        CancellationToken cancellationToken = default)
+    {
+        var transfer = await transferRepository.GetByIdWithFilesAsync(transferId, cancellationToken);
+
+        if (transfer is null || !UploadTokenGenerator.Verify(request.UploadToken, transfer.UploadTokenHash))
+        {
+            return TransferErrors.NotFound;
+        }
+
+        if (transfer.UserId is not null && transfer.UserId != userId)
+        {
+            return TransferErrors.NotFound;
+        }
+
+        if (transfer.Status == TransferStatus.Active)
+        {
+            return new CompleteTransferResponse(transfer.Code, transfer.ExpiresAt);
+        }
+
+        if (transfer.Status != TransferStatus.Pending)
+        {
+            return TransferErrors.CannotBeCompleted;
+        }
+
+        var files = transfer.SharedFiles.ToList();
+
+        var storedFiles = await Task.WhenAll(
+            files.Select(file => fileStorage.GetFileInfoAsync(file.StorageKey, cancellationToken)));
+
+        foreach (var (file, storedFile) in files.Zip(storedFiles))
+        {
+            if (storedFile is null)
+            {
+                return TransferErrors.FileNotUploaded(file.OriginalFileName);
+            }
+
+            if (storedFile.SizeBytes != file.FileSizeBytes)
+            {
+                return TransferErrors.FileSizeMismatch(file.OriginalFileName, file.FileSizeBytes, storedFile.SizeBytes);
+            }
+        }
+
+        var requestedDuration = transfer.ExpiresAt - transfer.CreatedAt;
+
+        transfer.ExpiresAt = DateTime.UtcNow.Add(requestedDuration);
+        transfer.Status = TransferStatus.Active;
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        return new CompleteTransferResponse(transfer.Code, transfer.ExpiresAt);
+    }
+
     private async Task<SubscriptionTier> GetTierAsync(int? userId, CancellationToken cancellationToken)
     {
         if (userId is null)

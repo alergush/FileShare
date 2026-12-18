@@ -12,4 +12,10 @@ public interface ITransferService
         int? userId,
         IPAddress ipAddress,
         CancellationToken cancellationToken = default);
+
+    Task<Result<CompleteTransferResponse>> CompleteAsync(
+        int transferId,
+        CompleteTransferRequest request,
+        int? userId,
+        CancellationToken cancellationToken = default);
 }
